@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PrecisionRx — AI-Based Personalized Treatment Recommendation System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --teal-mid: #1D9E75;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --text: #2C2C2A;
+    --text-muted: #5F5E5A;
+    --text-hint: #888780;
+    --surface: #ffffff;
+    --surface2: #F1EFE8;
+    --border: rgba(0,0,0,0.10);
+  }
+  html, body { height: 100%; font-family: 'DM Sans', sans-serif; color: var(--text); background: #f5f5f3; }
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 32px; border-bottom: 0.5px solid var(--border);
+    background: var(--surface); position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; }
+  .nav-logo-icon {
+    width: 34px; height: 34px; border-radius: 9px; background: var(--teal);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-logo-icon svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2; }
+  .nav-logo-text { font-family: 'DM Serif Display', serif; font-size: 16px; color: var(--text); }
+  .nav-logo-text span { color: var(--teal); }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    padding: 7px 16px; border-radius: 7px; font-size: 13px; font-weight: 400;
+    color: var(--text-muted); cursor: pointer; border: none; background: none;
+    transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+  }
+  .nav-tab:hover { background: var(--surface2); color: var(--text); }
+  .nav-tab.active { background: var(--teal-light); color: var(--teal); font-weight: 500; }
+  .nav-cta {
+    padding: 8px 18px; border-radius: 7px; background: var(--teal);
+    color: #fff; font-size: 13px; font-weight: 500; border: none;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.15s;
+  }
+  .nav-cta:hover { opacity: 0.88; }
+
+  /* HERO */
+  .hero {
+    padding: 52px 32px 40px; text-align: center;
+    background: linear-gradient(160deg, #E1F5EE 0%, #fff 55%);
+    border-bottom: 0.5px solid var(--border);
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 14px; border-radius: 20px; background: var(--teal-light);
+    color: var(--teal); font-size: 12px; font-weight: 500; margin-bottom: 18px;
+  }
+  .hero-badge::before {
+    content: ''; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--teal-mid); display: inline-block;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif; font-size: 36px; line-height: 1.18;
+    color: var(--text); margin-bottom: 14px; max-width: 520px;
+    margin-left: auto; margin-right: auto;
+  }
+  .hero h1 em { color: var(--teal); font-style: italic; }
+  .hero p {
+    font-size: 15px; color: var(--text-muted); max-width: 440px;
+    margin: 0 auto 28px; line-height: 1.65;
+  }
+  .hero-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    padding: 11px 24px; border-radius: 8px; background: var(--teal);
+    color: #fff; font-size: 14px; font-weight: 500; border: none;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-secondary {
+    padding: 11px 24px; border-radius: 8px; background: transparent;
+    color: var(--teal); font-size: 14px; font-weight: 500;
+    border: 1px solid var(--teal); cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: background 0.15s;
+  }
+  .btn-secondary:hover { background: var(--teal-light); }
+
+  /* METRICS ROW */
+  .metrics {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: var(--border);
+    border-bottom: 0.5px solid var(--border);
+  }
+  .metric { background: var(--surface); padding: 22px; text-align: center; }
+  .metric-value {
+    font-family: 'DM Serif Display', serif; font-size: 28px;
+    color: var(--teal); display: block;
+  }
+  .metric-label { font-size: 12px; color: var(--text-muted); margin-top: 3px; display: block; }
+
+  /* MAIN CONTENT */
+  .content {
+    display: grid; grid-template-columns: 1fr 300px;
+    flex: 1; background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  /* LEFT PANEL */
+  .panel-left { padding: 28px 32px; border-right: 0.5px solid var(--border); }
+  .section-label {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.08em;
+    color: var(--text-hint); text-transform: uppercase; margin-bottom: 13px;
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-bottom: 24px; }
+  .form-field { display: flex; flex-direction: column; gap: 5px; }
+  .form-field label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+  .form-field input, .form-field select {
+    padding: 9px 11px; border-radius: 7px; border: 0.5px solid var(--border);
+    background: var(--surface2); font-size: 13px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; outline: none; transition: all 0.15s;
+  }
+  .form-field input:focus, .form-field select:focus {
+    border-color: var(--teal); background: #fff;
+    box-shadow: 0 0 0 3px rgba(15,110,86,0.08);
+  }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 22px; }
+  .tag {
+    padding: 5px 12px; border-radius: 20px; font-size: 12px;
+    border: 0.5px solid var(--border); background: var(--surface2);
+    color: var(--text-muted); cursor: pointer; transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif; user-select: none;
+  }
+  .tag:hover { border-color: var(--teal-mid); color: var(--teal); }
+  .tag.selected {
+    background: var(--teal-light); border-color: var(--teal-mid);
+    color: var(--teal); font-weight: 500;
+  }
+  .analyze-btn {
+    width: 100%; padding: 13px; border-radius: 8px; background: var(--teal);
+    color: #fff; font-size: 14px; font-weight: 500; border: none;
+    cursor: pointer; margin-top: 6px; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif; letter-spacing: 0.01em;
+  }
+  .analyze-btn:hover { opacity: 0.88; }
+  .analyze-btn:active { transform: scale(0.99); }
+
+  /* RIGHT PANEL */
+  .panel-right { padding: 28px 24px; background: var(--surface2); }
+  .result-card {
+    background: var(--surface); border-radius: 11px;
+    border: 0.5px solid var(--border); padding: 17px; margin-bottom: 13px;
+    transition: box-shadow 0.2s;
+  }
+  .result-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .result-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 11px;
+  }
+  .result-card-title { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .confidence-badge { font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 10px; }
+  .conf-high { background: #E1F5EE; color: #0F6E56; }
+  .conf-med { background: #FAEEDA; color: #854F0B; }
+  .treatment-name {
+    font-family: 'DM Serif Display', serif; font-size: 18px;
+    color: var(--text); margin-bottom: 12px; line-height: 1.2;
+  }
+  .factors { display: flex; flex-direction: column; gap: 6px; }
+  .factor-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .factor-label { font-size: 11px; color: var(--text-muted); min-width: 90px; }
+  .factor-bar { flex: 1; height: 4px; border-radius: 2px; background: var(--surface2); overflow: hidden; }
+  .factor-fill { height: 100%; border-radius: 2px; background: var(--teal-mid); transition: width 0.8s ease; }
+  .factor-pct { font-size: 11px; color: var(--text-hint); min-width: 30px; text-align: right; }
+
+  .explainability {
+    background: var(--surface); border-radius: 11px;
+    border: 0.5px solid var(--border); padding: 17px;
+  }
+  .xai-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 0; border-bottom: 0.5px solid var(--border);
+  }
+  .xai-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .xai-icon {
+    width: 26px; height: 26px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .xai-icon svg { width: 13px; height: 13px; }
+  .xai-text { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .xai-text strong { color: var(--text); font-weight: 500; }
+
+  /* TRUST BAR */
+  .trust-bar {
+    display: flex; align-items: center; justify-content: center;
+    gap: 28px; padding: 16px 32px; border-top: 0.5px solid var(--border);
+    background: var(--surface); flex-wrap: wrap;
+  }
+  .trust-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-muted); }
+  .trust-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal-mid); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45); z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: 14px; padding: 28px;
+    max-width: 480px; width: 90%; border: 0.5px solid var(--border);
+    animation: fadeUp 0.25s ease;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .modal h2 { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 12px; }
+  .modal p { font-size: 14px; color: var(--text-muted); line-height: 1.65; margin-bottom: 10px; }
+  .modal-close {
+    margin-top: 16px; padding: 9px 20px; border-radius: 7px;
+    background: var(--teal); color: #fff; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+  }
+
+  @media (max-width: 700px) {
+    .content { grid-template-columns: 1fr; }
+    .panel-right { border-top: 0.5px solid var(--border); }
+    .form-grid { grid-template-columns: 1fr; }
+    .nav-tabs { display: none; }
+    .hero h1 { font-size: 28px; }
+    .metrics { grid-template-columns: repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    </div>
+    <span class="nav-logo-text">Precision<span>Rx</span></span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active">Patient Input</button>
+    <button class="nav-tab">History</button>
+    <button class="nav-tab">Analytics</button>
+    <button class="nav-tab">About</button>
+  </div>
+  <button class="nav-cta">New Session</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">AI-Powered Clinical Decision Support</div>
+  <h1>From <em>one-size-fits-all</em><br>to precision care</h1>
+  <p>Enter patient data below to receive personalised, explainable treatment recommendations driven by SHAP-powered AI.</p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="loadSample()">Load Sample Patient</button>
+    <button class="btn-secondary" onclick="document.querySelector('.modal-overlay').classList.add('open')">View Methodology</button>
+  </div>
+</div>
+
+<!-- METRICS -->
+<div class="metrics">
+  <div class="metric">
+    <span class="metric-value">94%</span>
+    <span class="metric-label">Model accuracy vs prescribed</span>
+  </div>
+  <div class="metric">
+    <span class="metric-value">SHAP</span>
+    <span class="metric-label">Explainable AI engine</span>
+  </div>
+  <div class="metric">
+    <span class="metric-value">MIMIC-III</span>
+    <span class="metric-label">Training dataset</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="content">
+
+  <!-- LEFT: Patient Input -->
+  <div class="panel-left">
+    <div class="section-label">Patient Profile</div>
+    <div class="form-grid">
+      <div class="form-field">
+        <label>Age</label>
+        <input type="number" id="f-age" placeholder="e.g. 54" />
+      </div>
+      <div class="form-field">
+        <label>Sex</label>
+        <select id="f-sex">
+          <option value="">Select</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Blood Pressure</label>
+        <input type="text" id="f-bp" placeholder="e.g. 140/90 mmHg" />
+      </div>
+      <div class="form-field">
+        <label>Blood Glucose (HbA1c)</label>
+        <input type="text" id="f-glucose" placeholder="e.g. 8.2%" />
+      </div>
+      <div class="form-field">
+        <label>BMI</label>
+        <input type="number" id="f-bmi" placeholder="e.g. 27.4" />
+      </div>
+      <div class="form-field">
+        <label>Heart Rate</label>
+        <input type="number" id="f-hr" placeholder="bpm" />
+      </div>
+    </div>
+
+    <div class="section-label">Comorbidities / Conditions</div>
+    <div class="tag-row" id="comorbidity-tags">
+      <span class="tag" onclick="this.classList.toggle('selected')">Type 2 Diabetes</span>
+      <span class="tag" onclick="this.classList.toggle('selected')">Hypertension</span>
+      <span class="tag" onclick="this.classList.toggle('selected')">Chronic Kidney Disease</span>
+      <span class="tag" onclick="this.classList.toggle('selected')">COPD</span>
+      <span class="tag" onclick="this.classList.toggle('selected')">Atrial Fibrillation</span>
+      <span class="tag" onclick="this.classList.toggle('selected')">Heart Failure</span>
+      <span class="tag" onclick="this.classList.toggle('selected')">Obesity</span>
+      <span class="tag" onclick="this.classList.toggle('selected')">Depression</span>
+    </div>
+
+    <div class="section-label">Genetic / Lifestyle Flags</div>
+    <div class="tag-row" id="lifestyle-tags">
+      <span class="tag" onclick="this.classList.toggle('selected')">Smoker</span>
+      <span class="tag" onclick="this.classList.toggle('selected')">Sedentary</span>
+      <span class="tag" onclick="this.classList.toggle('selected')">BRCA1+</span>
+      <span class="tag" onclick="this.classList.toggle('selected')">Wearable Data Available</span>
+      <span class="tag" onclick="this.classList.toggle('selected')">Family Hx CVD</span>
+    </div>
+
+    <button class="analyze-btn" onclick="runAnalysis()">Analyse &amp; Generate Recommendation</button>
+  </div>
+
+  <!-- RIGHT: Results -->
+  <div class="panel-right" id="results-panel">
+    <div class="section-label">Recommendations</div>
+
+    <div class="result-card">
+      <div class="result-card-header">
+        <span class="result-card-title">Primary recommendation</span>
+        <span class="confidence-badge conf-high">92% confidence</span>
+      </div>
+      <div class="treatment-name">Metformin + Lifestyle Therapy</div>
+      <div class="factors">
+        <div class="factor-row">
+          <span class="factor-label">Glucose control</span>
+          <div class="factor-bar"><div class="factor-fill" style="width:88%"></div></div>
+          <span class="factor-pct">88%</span>
+        </div>
+        <div class="factor-row">
+          <span class="factor-label">Tolerability</span>
+          <div class="factor-bar"><div class="factor-fill" style="width:79%"></div></div>
+          <span class="factor-pct">79%</span>
+        </div>
+        <div class="factor-row">
+          <span class="factor-label">Side effect risk</span>
+          <div class="factor-bar"><div class="factor-fill" style="width:14%;background:#E24B4A"></div></div>
+          <span class="factor-pct" style="color:#A32D2D">14%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-card-header">
+        <span class="result-card-title">Alternative</span>
+        <span class="confidence-badge conf-med">71% confidence</span>
+      </div>
+      <div class="treatment-name">GLP-1 Agonist (Semaglutide)</div>
+      <div class="factors">
+        <div class="factor-row">
+          <span class="factor-label">Weight benefit</span>
+          <div class="factor-bar"><div class="factor-fill" style="width:91%"></div></div>
+          <span class="factor-pct">91%</span>
+        </div>
+        <div class="factor-row">
+          <span class="factor-label">CV protection</span>
+          <div class="factor-bar"><div class="factor-fill" style="width:85%"></div></div>
+          <span class="factor-pct">85%</span>
+        </div>
+        <div class="factor-row">
+          <span class="factor-label">Cost barrier</span>
+          <div class="factor-bar"><div class="factor-fill" style="width:62%;background:#EF9F27"></div></div>
+          <span class="factor-pct" style="color:#854F0B">62%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label" style="margin-top:6px">Explainability (SHAP)</div>
+    <div class="explainability">
+      <div class="xai-row">
+        <div class="xai-icon" style="background:#E1F5EE">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <span class="xai-text"><strong>Blood glucose (HbA1c)</strong> is the strongest positive driver for this recommendation (+0.42 SHAP)</span>
+      </div>
+      <div class="xai-row">
+        <div class="xai-icon" style="background:#E1F5EE">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <span class="xai-text"><strong>Age 54</strong> moderately supports metformin suitability (+0.18 SHAP)</span>
+      </div>
+      <div class="xai-row">
+        <div class="xai-icon" style="background:#FCEBEB">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#A32D2D" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </div>
+        <span class="xai-text"><strong>CKD flag</strong> reduces GLP-1 eligibility (−0.23 SHAP) — renal dose adjustment required</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-item"><div class="trust-dot"></div>Data privacy &amp; consent controls</div>
+  <div class="trust-item"><div class="trust-dot"></div>Bias-audited model</div>
+  <div class="trust-item"><div class="trust-dot"></div>Not a replacement for clinical judgment</div>
+  <div class="trust-item"><div class="trust-dot"></div>Validated vs MIMIC-III &amp; UCI datasets</div>
+</div>
+
+<!-- METHODOLOGY MODAL -->
+<div class="modal-overlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <h2>Technical Methodology</h2>
+    <p><strong>Data Foundation:</strong> High-quality datasets including MIMIC-III and UCI provide the analytical base for all models.</p>
+    <p><strong>Modelling:</strong> Combines Random Forest (robustness) with Deep Learning LSTMs (temporal patient data analysis).</p>
+    <p><strong>Explainability:</strong> SHAP and LIME values reveal which patient factors drive each recommendation, building clinician trust.</p>
+    <p><strong>Validation:</strong> Model predictions are validated directly against actual doctor-prescribed treatments for real-world accuracy.</p>
+    <p style="font-size:12px;color:#888;margin-top:4px">References: Johnson et al. MIMIC-III (2016) · Rajkomar et al. npj Digital Medicine (2018) · Chen et al. IEEE Access (2018)</p>
+    <button class="modal-close" onclick="this.closest('.modal-overlay').classList.remove('open')">Close</button>
+  </div>
+</div>
+
+<script>
+  // Tab switching
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.nav-tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+    });
+  });
+
+  // Load sample patient
+  function loadSample() {
+    document.getElementById('f-age').value = 54;
+    document.getElementById('f-sex').value = 'Male';
+    document.getElementById('f-bp').value = '148/92 mmHg';
+    document.getElementById('f-glucose').value = '8.2%';
+    document.getElementById('f-bmi').value = 29.1;
+    document.getElementById('f-hr').value = 78;
+    const tags = ['Type 2 Diabetes','Hypertension','Chronic Kidney Disease'];
+    document.querySelectorAll('#comorbidity-tags .tag').forEach(t => {
+      if (tags.includes(t.textContent.trim())) t.classList.add('selected');
+    });
+    document.querySelectorAll('#lifestyle-tags .tag').forEach(t => {
+      if (t.textContent.trim() === 'Sedentary') t.classList.add('selected');
+    });
+  }
+
+  // Analyse button animation
+  function runAnalysis() {
+    const btn = document.querySelector('.analyze-btn');
+    btn.textContent = 'Analysing patient data...';
+    btn.style.opacity = '0.65';
+    btn.disabled = true;
+    const panel = document.getElementById('results-panel');
+    panel.style.transition = 'opacity 0.3s';
+    panel.style.opacity = '0.3';
+    setTimeout(() => {
+      panel.style.opacity = '1';
+      btn.textContent = 'Analyse & Generate Recommendation';
+      btn.style.opacity = '1';
+      btn.disabled = false;
+    }, 1400);
+  }
+</script>
+</body>
+</html>
